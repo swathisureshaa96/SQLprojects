@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Company Database | Workspace</title><link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}"></head>
+<body><header class="topbar"><div class="brand-inline"><span class="brand-mark small">C</span><div><strong>Company Database</strong><small>DATA MANAGEMENT WORKSPACE</small></div></div>
+<div class="profile"><div class="avatar">{{ session.username[:1]|upper }}</div><div><b>{{ session.username }}</b><small>Signed in</small></div><a class="logout" href="{{ url_for('logout') }}">Sign out</a></div></header>
+<div class="layout"><aside class="sidebar"><div class="side-title">DATABASE MENU</div>
+<a class="nav active" href="#browse"> <span>▦</span> View tables</a><a class="nav" href="#query"><span>⌘</span> Query database</a>
+<div class="side-title table-title">TABLES <span>{{ tables|length }}</span></div>
+{% for t in tables %}<a class="table-link {% if selected==t %}chosen{% endif %}" href="{{ url_for('dashboard', table=t) }}">{{ t }}</a>{% endfor %}
+<div class="sidebar-note"><b>Database</b><span>SQLite · Company RDBMS</span><span class="status-dot">Connected</span></div></aside>
+<main class="content"><div class="page-head"><div><span class="eyebrow">IPEC SOLUTIONS PVT. LTD. · BENGALURU</span><h1>Company data workspace</h1><p>Browse business tables, export records, or run SQL queries.</p></div>
+<div class="developer">DEVELOPED BY<strong>SWATHI M.S</strong><span>DATA ANALYST CUM DEVELOPER</span></div></div>
+{% with messages = get_flashed_messages(with_categories=true) %}{% if messages %}{% for category,message in messages %}<div class="alert {{category}}">{{message}}</div>{% endfor %}{% endif %}{% endwith %}
+<section class="panel" id="browse"><div class="panel-head"><div><span class="section-kicker">01 / DATA EXPLORER</span><h2>View tables</h2><p>Select a table from the left menu to display its records here.</p></div>
+{% if selected %}<span class="table-pill">{{ selected }}</span>{% endif %}</div>
+{% if selected %}<div class="table-toolbar"><div><b>{{ selected }}</b><span>{{ rows|length }} records · {{ columns|length }} columns</span></div>
+<div class="actions"><a class="btn primary" href="{{ url_for('export_csv', table=selected) }}">↓ Save as CSV</a><a class="btn light" href="{{ url_for('clear_view') }}">Clear view</a></div></div>
+<div class="table-scroll"><table><thead><tr>{% for c in columns %}<th>{{ c }}</th>{% endfor %}</tr></thead><tbody>{% for row in rows %}<tr>{% for c in columns %}<td>{{ row[c] if row[c] is not none else '—' }}</td>{% endfor %}</tr>{% else %}<tr><td colspan="{{ columns|length }}">No records found.</td></tr>{% endfor %}</tbody></table></div>
+{% else %}<div class="empty"><div class="empty-icon">▤</div><b>No table selected</b><p>Choose a table name from the left navigation to view its data.</p></div>{% endif %}</section>
+<section class="panel query-panel" id="query"><div class="panel-head"><div><span class="section-kicker">02 / SQL CONSOLE</span><h2>Query database</h2><p>Write a SQL query and execute it against the connected SQLite database.</p></div><span class="read-only">READ-ONLY MODE</span></div>
+<form method="post" action="{{ url_for('run_query') }}"><textarea name="sql" spellcheck="false" placeholder="SELECT Fname, Lname FROM EMPLOYEE WHERE Dno = 5;">{{ query }}</textarea><div class="query-actions"><span>One read-only statement · Results limited to 1,000 rows</span><button class="btn primary">▶ Run query</button></div></form>
+{% if error %}<div class="alert error">SQL error: {{ error }}</div>{% endif %}
+{% if result is not none %}<div class="result-head"><b>Query results</b><span>{{ result|length }} rows returned</span></div>{% if result_columns %}<div class="table-scroll"><table><thead><tr>{% for c in result_columns %}<th>{{ c }}</th>{% endfor %}</tr></thead><tbody>{% for row in result %}<tr>{% for c in result_columns %}<td>{{ row[c] if row[c] is not none else '—' }}</td>{% endfor %}</tr>{% endfor %}</tbody></table></div>{% else %}<p class="empty-small">Statement executed. No tabular result was returned.</p>{% endif %}{% endif %}
+</section><footer>Company Database · SQLite-powered workspace <span>Developed by Priya · IPEC Solutions Pvt. Ltd.</span></footer></main></div></body></html>

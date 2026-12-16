@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Company Database | Sign in</title><link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}"></head>
+<body class="auth-bg"><main class="auth-wrap">
+  <section class="brand-panel"><div class="brand-mark">C</div><p class="eyebrow">COMPANY DATA PLATFORM</p>
+    <h1>Company Database</h1><p class="muted-light">A clear, secure workspace for company records and SQL analysis.</p>
+    <div class="brand-foot">IPEC SOLUTIONS PVT. LTD. · BENGALURU</div></section>
+  <section class="auth-card"><div class="auth-heading"><span class="eyebrow">WELCOME</span><h2>Sign in to continue</h2><p>New here? Create an account using the registration form.</p></div>
+    {% with messages = get_flashed_messages(with_categories=true) %}{% if messages %}{% for category,message in messages %}<div class="alert {{category}}">{{message}}</div>{% endfor %}{% endif %}{% endwith %}
+    <form method="post" class="auth-form"><input type="hidden" name="action" value="login">
+      <label>Username</label><input name="username" autocomplete="username" placeholder="Enter your username" required>
+      <label>Password</label><input type="password" name="password" autocomplete="current-password" placeholder="Enter your password" required>
+      <button class="btn primary full">Sign in</button></form>
+    <div class="or"><span>NEW USER</span></div>
+    <form method="post" class="auth-form"><input type="hidden" name="action" value="register">
+      <label>Create username</label><input name="username" autocomplete="username" placeholder="At least 3 characters" required>
+      <label>Create password</label><input type="password" name="password" autocomplete="new-password" placeholder="At least 8 characters" required>
+      <button class="btn outline full">Create account</button></form>
+    <p class="fineprint">Account credentials are stored in the same SQLite database. Passwords are securely hashed.</p>
+  </section>
+</main></body></html>
